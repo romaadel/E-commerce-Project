@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rennly | Electronics Store</title>
+  <link rel="icon" type="image/jpeg" href="img/rennly-logo.jpg">
+  <link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
+  <link rel="stylesheet" href="vendor/swiper/swiper-bundle.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/products.css">
+</head>
+<body id="home">
+  <header>
+    <div class="container top-nav">
+      <a class="brand" href="#home" aria-label="Rennly home">
+        <img class="logo" src="img/rennly-logo.jpg" alt="Rennly" width="1080" height="910">
+        <span aria-hidden="true">Rennly</span>
+      </a>
+      <form class="search" role="search" action="all_products.html" method="get">
+        <input id="query" name="q" type="search" placeholder="Search for products..." aria-label="Search products">
+        <button class="btn">Search</button>
+      </form>
+      <button class="cart_btn" onclick="open_cart()" aria-label="Open shopping cart">
+        <span class="basket"><i class="fa-solid fa-bag-shopping"></i><b id="count">0</b></span>
+        <span>My Cart <strong id="cart_price">$0.00</strong></span>
+      </button>
+    </div>
+
+    <nav>
+      <div class="container nav_links">
+        <button id="menu_btn" aria-label="Show menu" aria-expanded="false" aria-controls="menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div id="menu">
+          <a class="active" href="#home">Home</a>
+          <a href="all_products.html">All Products</a>
+          <a href="all_products.html?wishlist=1">Wishlist</a>
+          <a href="#about">About Us</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div class="account">
+          <a class="btn" id="login_link" href="login.html">Login <i class="fa-solid fa-right-to-bracket"></i></a>
+          <a class="btn" id="signup_link" href="signup_page.html">Sign up <i class="fa-solid fa-user-plus"></i></a>
+          <span id="account_name" hidden></span>
+          <button class="btn" id="logout" hidden>Log out <i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <dialog class="cart" id="cart" aria-labelledby="cart_title">
+    <div class="cart_header">
+      <h2 id="cart_title">My Cart <small id="item_count"></small></h2>
+      <button aria-label="Close cart" onclick="close_cart()"><i class="fa-solid fa-circle-xmark"></i></button>
+    </div>
+    <div class="items_in_cart"></div>
+    <div class="cart_bottom">
+      <p>Cart total <strong id="subtotal">$0.00</strong></p>
+      <button class="btn" id="checkout" onclick="goToCheckout()" disabled>Proceed to checkout</button>
+      <button class="btn outline" onclick="close_cart()">Continue shopping</button>
+    </div>
+  </dialog>
+
+  <main class="container">
+    <div class="slider">
+      <aside class="side_bar">
+        <h2><i class="fa-solid fa-bars"></i> Shop by Department</h2>
+        <a href="all_products.html">All Categories</a>
+        <a href="#sale">Best Sellers</a>
+        <a href="#new">New Arrivals</a>
+        <a href="#sale">Top Offers</a>
+        <a href="all_products.html?category=Phones">Phones &amp; Tablets</a>
+        <a href="all_products.html?category=Computers">Computers &amp; Desktops</a>
+        <a href="all_products.html?category=Audio">Headphones &amp; Audio</a>
+        <a href="all_products.html?category=Watches">Smart Watches</a>
+        <a href="all_products.html?wishlist=1">My Wishlist</a>
+      </aside>
+      <div class="swiper slide-swp" aria-label="Featured offers">
+        <div class="swiper-wrapper">
+          <a href="#sale" class="swiper-slide"><img src="img/slider-01.jpg" alt="Xbox Wireless Controller, Sport Edition. Discover deals"></a>
+          <a href="all_products.html?category=Audio" class="swiper-slide"><img src="img/slider-02.jpg" alt="Shop gaming headphones"></a>
+          <a href="all_products.html?category=Phones" class="swiper-slide"><img src="img/slider-03.jpg" alt="Shop high-end phones"></a>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+
+    <section class="features" aria-label="Our services" id="about">
+      <div><img src="img/features1.png" alt=""><p>Free Shipping<small>On orders over $99</small></p></div>
+      <div><img src="img/features2.png" alt=""><p>Easy Returns<small>Within 30 days</small></p></div>
+      <div><img src="img/features3.png" alt=""><p>Online Support<small>Available 24/7</small></p></div>
+      <div><img src="img/features4.png" alt=""><p>Secure Payment<small>Protected payments</small></p></div>
+      <div><img src="img/features5.png" alt=""><p>Special Offers<small>Deals every week</small></p></div>
+    </section>
+
+    <div class="banner">
+      <a href="all_products.html?category=Phones"><img src="img/banner/banner-1.jpg" alt="Smartphone bestsellers"></a>
+      <a href="#sale"><img src="img/banner/banner-2.jpg" alt="Camera promotion. Browse sale items"></a>
+      <a href="#sale"><img src="img/banner/banner-3.jpg" alt="Orange juice promotion. Browse sale items"></a>
+    </div>
+
+    <section class="slide" id="sale">
+      <div class="top_slide">
+        <h2>On Sale <span>Products</span></h2>
+        <div>
+          <button class="prev" aria-label="Previous sale items"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="next" aria-label="Next sale items"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="swiper"><div class="swiper-wrapper" id="swiper_items_sale"></div></div>
+    </section>
+
+    <div class="banner double">
+      <a href="#new"><img src="img/banner/banner-4.jpg" alt="Lighting and furniture promotion. See new arrivals"></a>
+      <a href="all_products.html?category=Audio"><img src="img/banner/banner-5.jpg" alt="Shop home audio"></a>
+    </div>
+
+    <section class="slide" id="desktop">
+      <div class="top_slide">
+        <h2>Computer &amp; Desktop <span>Products</span></h2>
+        <div>
+          <button class="prev" aria-label="Previous electronics"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="next" aria-label="Next electronics"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="with_banner">
+        <a href="all_products.html?category=Computers"><img src="img/banner/banner-sm-1.jpg" alt="Gaming computers"></a>
+        <div class="swiper"><div class="swiper-wrapper" id="other_product_swiper"></div></div>
+      </div>
+    </section>
+
+    <section class="slide" id="new">
+      <div class="top_slide">
+        <h2>New <span>Arrivals</span></h2>
+        <div>
+          <button class="prev" aria-label="Previous new products"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="next" aria-label="Next new products"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="with_banner reverse">
+        <a href="all_products.html?category=Phones"><img src="img/banner/banner-sm-2.jpg" alt="Trending phones"></a>
+        <div class="swiper"><div class="swiper-wrapper" id="other_product_swiper2"></div></div>
+      </div>
+    </section>
+
+    <div class="banner">
+      <a href="#sale"><img src="img/banner/banner-6.jpg" alt="Home accessories promotion. See offers"></a>
+      <a href="#desktop"><img src="img/banner/banner-7.jpg" alt="Gaming accessories"></a>
+      <a href="all_products.html"><img src="img/banner/banner-8.jpg" alt="Drone promotion. Explore products"></a>
+    </div>
+  </main>
+
+  <section class="newsletter">
+    <div class="container">
+      <img src="img/icon_email.png" alt="">
+      <div>
+        <h2>Sign up to our newsletter</h2>
+        <p>Get updates on new arrivals and special offers.</p>
+      </div>
+      <form class="search" id="subscribe">
+        <input type="email" aria-label="Email address" placeholder="Enter your email address" required>
+        <button class="btn">Subscribe</button>
+      </form>
+    </div>
+  </section>
+  <a class="back_to_top" href="#home">Back to top <i class="fa-solid fa-angle-up"></i></a>
+
+  <footer id="contact">
+    <div class="container footer_links">
+      <div>
+        <a class="brand" href="#home" aria-label="Rennly home">
+          <img class="logo" src="img/rennly-logo.jpg" alt="Rennly" width="1080" height="910">
+          <span aria-hidden="true">Rennly</span>
+        </a>
+        <p><i class="fa-solid fa-headset"></i> Customer support</p>
+        <a href="mailto:help@rennly.example">help@rennly.example</a>
+      </div>
+      <div>
+        <h3>FAQs &amp; Help</h3>
+        <a href="#about">Our services</a>
+        <button onclick="open_cart()">My shopping cart</button>
+        <a href="all_products.html?wishlist=1">My wishlist</a>
+        <a href="checkout.html#order_history">My orders</a>
+      </div>
+      <div>
+        <h3>Shop</h3>
+        <a href="all_products.html">All products</a>
+        <a href="#sale">Discounts</a>
+        <a href="#new">New arrivals</a>
+      </div>
+      <div>
+        <h3>Information</h3>
+        <a href="all_products.html?category=Phones">Phones</a>
+        <a href="all_products.html?category=Computers">Computers</a>
+        <a href="all_products.html?category=Audio">Audio</a>
+      </div>
+    </div>
+    <div class="bottom_footer">
+      <div class="container">
+        <p>&copy; <strong>Rennly</strong> &nbsp; All rights reserved.</p>
+        <div>
+          <img src="img/payment-1.png" alt="Payment card">
+          <img src="img/payment-2.png" alt="Payment card">
+          <img src="img/payment-3.png" alt="Payment card">
+          <img src="img/payment-4.png" alt="Payment card">
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="info" aria-labelledby="info_title">
+    <button aria-label="Close" onclick="this.closest('dialog').close()"><i class="fa-solid fa-xmark"></i></button>
+    <h2 id="info_title"></h2>
+    <p id="message"></p>
+  </dialog>
+  <div id="notice" role="status"></div>
+
+  <script src="vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="js/offline.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/swiper.js"></script>
+  <script src="js/items_home.js"></script>
+</body>
+</html>
