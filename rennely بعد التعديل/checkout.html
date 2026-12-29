@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rennly | Checkout</title>
+  <link rel="icon" type="image/jpeg" href="img/rennly-logo.jpg">
+  <link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
+  <link rel="stylesheet" href="vendor/fontawesome/css/brands.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/products.css">
+  <link rel="stylesheet" href="css/checkout.css">
+</head>
+<body id="home">
+  <header>
+    <div class="container top-nav">
+      <a class="brand" href="index.html#home" aria-label="Rennly home">
+        <img class="logo" src="img/rennly-logo.jpg" alt="Rennly" width="1080" height="910">
+        <span aria-hidden="true">Rennly</span>
+      </a>
+      <form class="search" role="search" action="all_products.html" method="get">
+        <input id="query" name="q" type="search" placeholder="Search for products..." aria-label="Search products">
+        <button class="btn">Search</button>
+      </form>
+      <button class="cart_btn" onclick="open_cart()" aria-label="Open shopping cart">
+        <span class="basket"><i class="fa-solid fa-bag-shopping"></i><b id="count">0</b></span>
+        <span>My Cart <strong id="cart_price">$0.00</strong></span>
+      </button>
+    </div>
+
+    <nav>
+      <div class="container nav_links">
+        <button id="menu_btn" aria-label="Show menu" aria-expanded="false" aria-controls="menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div id="menu">
+          <a href="index.html#home">Home</a>
+          <a href="all_products.html">All Products</a>
+          <a href="all_products.html?wishlist=1">Wishlist</a>
+          <a href="index.html#about">About Us</a>
+          <a href="index.html#contact">Contact</a>
+        </div>
+        <div class="account">
+          <a class="btn" id="login_link" href="login.html">Login <i class="fa-solid fa-right-to-bracket"></i></a>
+          <a class="btn" id="signup_link" href="signup_page.html">Sign up <i class="fa-solid fa-user-plus"></i></a>
+          <span id="account_name" hidden></span>
+          <button class="btn" id="logout" hidden>Log out <i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <dialog class="cart" id="cart" aria-labelledby="cart_title">
+    <div class="cart_header">
+      <h2 id="cart_title">My Cart <small id="item_count"></small></h2>
+      <button aria-label="Close cart" onclick="close_cart()"><i class="fa-solid fa-circle-xmark"></i></button>
+    </div>
+    <div class="items_in_cart"></div>
+    <div class="cart_bottom">
+      <p>Cart total <strong id="subtotal">$0.00</strong></p>
+      <button class="btn" id="checkout" onclick="goToCheckout()" disabled>Proceed to checkout</button>
+      <button class="btn outline" onclick="close_cart()">Continue shopping</button>
+    </div>
+  </dialog>
+
+  <main class="container checkout">
+    <div class="breadcrumbs">
+      <a href="index.html">Home</a> / <a href="all_products.html">All Products</a> / Checkout
+    </div>
+
+    <div id="checkout_body" hidden>
+      <section class="review_panel" aria-labelledby="review_title">
+        <div class="review_heading">
+          <h1 id="review_title" tabindex="-1">Review your cart</h1>
+          <span id="review_count"></span>
+        </div>
+        <div id="order_items"></div>
+        <a href="all_products.html" class="shop_more"><i class="fa-solid fa-arrow-left"></i> Continue shopping</a>
+      </section>
+      <section class="ordersummary" aria-labelledby="summary_title">
+        <h2 id="summary_title">Order summary</h2>
+        <div id="summary_items"></div>
+        <p class="total" aria-live="polite">Total <strong id="order_total"></strong></p>
+        <div id="price_notice" hidden>
+          <p id="changes" role="alert"></p>
+          <button type="button" id="accept_prices">Review and accept new prices</button>
+        </div>
+        <p id="order_error" role="alert"></p>
+        <button class="btn" id="place_order" type="button" disabled>Place order</button>
+        <p class="demo_note">Your order will be saved as Pending in this browser. No payment will be taken.</p>
+      </section>
+    </div>
+
+    <section id="empty_checkout" class="empty_state" hidden>
+      <i class="fa-solid fa-bag-shopping"></i>
+      <h1>Your cart is empty</h1>
+      <p>Add a product to review your order.</p>
+      <a class="btn" href="all_products.html">Browse products</a>
+    </section>
+    <section id="confirmation" class="empty_state" tabindex="-1" hidden>
+      <i class="fa-solid fa-circle-check"></i>
+      <h1>Order placed</h1>
+      <p id="receipt"></p>
+      <p>Saved locally. No payment was taken.</p>
+      <a class="btn" href="all_products.html">Continue shopping</a>
+    </section>
+    <section id="order_history" class="review_panel">
+      <h2>My orders</h2>
+      <div id="past_orders"></div>
+    </section>
+  </main>
+
+  <a class="back_to_top" href="#home">Back to top <i class="fa-solid fa-angle-up"></i></a>
+
+  <footer id="contact">
+    <div class="container footer_links">
+      <div>
+        <a class="brand" href="index.html#home" aria-label="Rennly home">
+          <img class="logo" src="img/rennly-logo.jpg" alt="Rennly" width="1080" height="910">
+          <span aria-hidden="true">Rennly</span>
+        </a>
+        <p><i class="fa-solid fa-headset"></i> Customer support</p>
+        <a href="mailto:help@rennly.example">help@rennly.example</a>
+      </div>
+      <div>
+        <h3>FAQs &amp; Help</h3>
+        <a href="index.html#about">Our services</a>
+        <button onclick="open_cart()">My shopping cart</button>
+        <a href="all_products.html?wishlist=1">My wishlist</a>
+        <a href="checkout.html#order_history">My orders</a>
+      </div>
+      <div>
+        <h3>Shop</h3>
+        <a href="all_products.html">All products</a>
+        <a href="index.html#sale">Discounts</a>
+        <a href="index.html#new">New arrivals</a>
+      </div>
+      <div>
+        <h3>Information</h3>
+        <a href="all_products.html?category=Phones">Phones</a>
+        <a href="all_products.html?category=Computers">Computers</a>
+        <a href="all_products.html?category=Audio">Audio</a>
+      </div>
+    </div>
+    <div class="bottom_footer">
+      <div class="container">
+        <p>&copy; <strong>Rennly</strong> &nbsp; All rights reserved.</p>
+        <div>
+          <img src="img/payment-1.png" alt="Payment card">
+          <img src="img/payment-2.png" alt="Payment card">
+          <img src="img/payment-3.png" alt="Payment card">
+          <img src="img/payment-4.png" alt="Payment card">
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="info" aria-labelledby="info_title">
+    <button aria-label="Close" onclick="this.closest('dialog').close()"><i class="fa-solid fa-xmark"></i></button>
+    <h2 id="info_title"></h2>
+    <p id="message"></p>
+  </dialog>
+  <div id="notice" role="status"></div>
+
+  <script src="js/offline.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>
