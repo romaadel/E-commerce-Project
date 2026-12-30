@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rennly Admin Dashboard</title>
+    <link rel="icon" type="image/jpeg" href="img/rennly-logo.jpg">
+    <link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="css/admin_dashboard.css">
+</head>
+<body>
+    <!-- ADMIN HEADER -->
+    <header class="admin-header">
+        <div class="container top-nav">
+            <!-- LOGO -->
+            <a class="brand" href="admin_dashboard.html">
+                <img class="logo" src="img/rennly-logo.jpg" alt="Rennly Logo">
+                <span>Rennly</span>
+            </a>
+            <!-- SEARCH -->
+            <form class="search" id="admin_search_form" role="search">
+                <input type="search" id="admin_search" placeholder="Search dashboard..." aria-label="Search dashboard">
+                <button type="submit" class="btn">Search</button>
+            </form>
+            <!-- ADMIN ACCOUNT -->
+            <div class="admin-account">
+                <span class="admin-icon">
+                    <i class="fa-solid fa-user-shield"></i>
+                </span>
+                <div class="admin-info">
+                    <strong>Administrator</strong>
+                    <span>Admin Account</span>
+                </div>
+            </div>
+        </div>
+        <!-- NAVIGATION -->
+        <nav>
+            <div class="container nav_links">
+                <button id="menu_btn" aria-label="Show menu" aria-expanded="false" aria-controls="admin_menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div id="admin_menu">
+                    <a class="active" href="admin_dashboard.html">Dashboard</a>
+                    <a href="admin_products.html">Products</a>
+                    <a href="admin_categories.html">Categories</a>
+                    <a href="admin_orders.html">Orders</a>
+                </div>
+                <div class="account">
+                    <button class="btn" id="logout" type="button">
+                        Logout
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <!-- DASHBOARD -->
+    <main class="container dashboard-page">
+        <!-- PAGE HEADING -->
+        <div class="page-heading">
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p>Welcome back, Administrator! Here's what's happening in your store.</p>
+            </div>
+        </div>
+        <!-- STATISTICS -->
+        <section class="dashboard-stats">
+            <!-- TOTAL PRODUCTS -->
+            <div class="stat-card">
+                <span class="stat-icon">
+                    <i class="fa-solid fa-box"></i>
+                </span>
+                <div>
+                    <p>Total Products</p>
+                    <h2 id="total_products">0</h2>
+                </div>
+            </div>
+            <!-- AVAILABLE PRODUCTS -->
+            <div class="stat-card">
+                <span class="stat-icon">
+                    <i class="fa-solid fa-check-circle"></i>
+                </span>
+                <div>
+                    <p>Available Products</p>
+                    <h2 id="available_products">0</h2>
+                </div>
+            </div>
+            <!-- OUT OF STOCK -->
+            <div class="stat-card">
+                <span class="stat-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </span>
+                <div>
+                    <p>Out of Stock</p>
+                    <h2 id="out_of_stock">0</h2>
+                </div>
+            </div>
+            <!-- TOTAL CATEGORIES -->
+            <div class="stat-card">
+                <span class="stat-icon">
+                    <i class="fa-solid fa-folder"></i>
+                </span>
+                <div>
+                    <p>Total Categories</p>
+                    <h2 id="total_categories">0</h2>
+                </div>
+            </div>
+            <!-- TOTAL ORDERS -->
+            <div class="stat-card">
+                <span class="stat-icon">
+                    <i class="fa-solid fa-shopping-cart"></i>
+                </span>
+                <div>
+                    <p>Total Orders</p>
+                    <h2 id="total_orders">0</h2>
+                </div>
+            </div>
+            <!-- PENDING ORDERS -->
+            <div class="stat-card">
+                <span class="stat-icon">
+                    <i class="fa-solid fa-clock"></i>
+                </span>
+                <div>
+                    <p>Pending Orders</p>
+                    <h2 id="pending_orders">0</h2>
+                </div>
+            </div>
+        </section>
+        <!-- QUICK ACTIONS -->
+        <section class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Quick Actions</h2>
+                    <p>Manage your store quickly.</p>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <a href="admin_products.html" class="quick-action">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>Add Product</span>
+                </a>
+                <a href="admin_categories.html" class="quick-action">
+                    <i class="fa-solid fa-folder-plus"></i>
+                    <span>Manage Categories</span>
+                </a>
+                <a href="admin_orders.html" class="quick-action">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Manage Orders</span>
+                </a>
+            </div>
+        </section>
+        <!-- LOW STOCK PRODUCTS -->
+        <section class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Stock Overview</h2>
+                    <p>Monitor products and their inventory.</p>
+                </div>
+                <a href="admin_products.html" class="view-all">
+                    View All Products
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="table-wrapper">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stock_list">
+                    </tbody>
+                </table>
+                <div class="empty-dashboard" id="empty_stock" hidden>
+                    <i class="fa-solid fa-box-open"></i>
+                    <p>No products available.</p>
+                </div>
+            </div>
+        </section>
+        <!-- RECENT ORDERS -->
+        <section class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Orders</h2>
+                    <p>Check the latest customer orders.</p>
+                </div>
+                <a href="admin_orders.html" class="view-all">
+                    View All Orders
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="table-wrapper">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer ID</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent_orders">
+                    </tbody>
+                </table>
+                <div class="empty-dashboard" id="empty_orders" hidden>
+                    <i class="fa-solid fa-receipt"></i>
+                    <p>No orders found.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- NOTICE -->
+    <div class="notice" id="notice" role="status" aria-live="polite"></div>
+    <!-- JAVASCRIPT -->
+    <script src="js/admin_dashboard.js"></script>
+</body>
+</html>

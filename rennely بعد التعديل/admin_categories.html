@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rennly Admin Categories</title>
+    <link rel="icon" type="image/jpeg" href="img/rennly-logo.jpg">
+    <link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="css/admin-style.css">
+    <link rel="stylesheet" href="css/admin_categories.css">
+</head>
+<body>
+<!-- ADMIN HEADER -->
+<header class="admin-header">
+    <div class="container top-nav">
+        <!-- LOGO -->
+        <a class="brand" href="admin_dashboard.html">
+            <img class="logo" src="img/rennly-logo.jpg" alt="Rennly Logo">
+            <span>Rennly</span>
+        </a>
+        <!-- SEARCH -->
+        <form class="search" id="admin_search_form" role="search">
+            <input type="search" id="admin_search" placeholder="Search for categories..." aria-label="Search categories">
+            <button type="submit" class="btn">Search</button>
+        </form>
+        <!-- ADMIN ACCOUNT -->
+        <div class="admin-account">
+            <span class="admin-icon">
+                <i class="fa-solid fa-user-shield"></i>
+            </span>
+            <div class="admin-info">
+                <strong>Administrator</strong>
+                <span>Admin Account</span>
+            </div>
+        </div>
+    </div>
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="container nav_links">
+            <button id="menu_btn" aria-label="Show menu" aria-expanded="false" aria-controls="admin_menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div id="admin_menu">
+                <a href="admin_dashboard.html">Dashboard</a>
+                <a href="admin_products.html">Products</a>
+                <a class="active" href="admin_categories.html">Categories</a>
+                <a href="admin_orders.html">Orders</a>
+            </div>
+            <div class="account">
+                <button class="btn" id="logout" type="button">
+                    Logout
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+</header>
+<!-- CATEGORIES MANAGEMENT -->
+<main class="container categories-page">
+    <!-- PAGE HEADING -->
+    <div class="page-heading">
+        <div>
+            <h1>Categories Management</h1>
+            <p>Organize and manage your store categories.</p>
+        </div>
+        <button class="btn add-btn" id="open_add" type="button">
+            <i class="fa-solid fa-plus"></i>
+            Add Category
+        </button>
+    </div>
+    <!-- CATEGORY STATISTICS -->
+    <section class="category-stats">
+        <div class="stat-card">
+            <span class="stat-icon">
+                <i class="fa-solid fa-folder"></i>
+            </span>
+            <div>
+                <p>Total Categories</p>
+                <h2 id="total_categories">0</h2>
+            </div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">
+                <i class="fa-solid fa-box"></i>
+            </span>
+            <div>
+                <p>Total Products</p>
+                <h2 id="total_products">0</h2>
+            </div>
+        </div>
+    </section>
+    <!-- CATEGORIES SECTION -->
+    <section class="categories-section">
+        <div class="section-heading">
+            <div>
+                <h2>All Categories</h2>
+                <p>View, add, edit or delete your store categories.</p>
+            </div>
+            <div class="category-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="category_filter" placeholder="Find a category...">
+            </div>
+        </div>
+        <!-- CATEGORIES TABLE -->
+        <div class="table-wrapper">
+            <table class="categories-table">
+                <thead>
+                    <tr>
+                        <th>Category Name</th>
+                        <th>Products</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="categories_list">
+                    <!-- Categories will be displayed using JavaScript -->
+                </tbody>
+            </table>
+            <!-- EMPTY STATE -->
+            <div class="empty-categories" id="empty_categories" hidden>
+                <i class="fa-solid fa-folder-open"></i>
+                <h3>No categories found</h3>
+                <p>Add a category or change your search.</p>
+            </div>
+        </div>
+    </section>
+</main>
+<!-- ADD / EDIT CATEGORY DIALOG -->
+<dialog id="category_dialog">
+    <form id="category_form">
+        <div class="dialog-heading">
+            <h2 id="dialog_title">Add Category</h2>
+            <button type="button" class="close-dialog" id="close_dialog" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <!-- CATEGORY ID -->
+        <input type="hidden" id="category_id">
+        <!-- CATEGORY NAME -->
+        <div class="form-group">
+            <label for="category_name">Category Name</label>
+            <input type="text" id="category_name" placeholder="Enter category name..." maxlength="50" required>
+        </div>
+        <!-- ERROR MESSAGE -->
+        <p class="form-error" id="form_error"></p>
+        <!-- DIALOG BUTTONS -->
+        <div class="dialog-actions">
+            <button type="button" class="btn cancel-btn" id="cancel_dialog">Cancel</button>
+            <button type="submit" class="btn" id="save_category">Save Category</button>
+        </div>
+    </form>
+</dialog>
+<!-- NOTICE -->
+<div class="notice" id="notice" role="status" aria-live="polite"></div>
+<!-- JAVASCRIPT -->
+<script src="js/admin_categories.js"></script>
+</body>
+</html>
