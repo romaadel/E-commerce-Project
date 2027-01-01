@@ -1,9 +1,9 @@
 
-/* STORAGE SETTINGS */
+ // STORAGE SETTINGS
 const CATEGORIES_KEY = "rennly_categories";
 const PRODUCTS_KEY = "rennly_products";
 const PRODUCTS_URL = "data/products.json";
-/* DOM ELEMENTS */
+// DOM ELEMENTS
 const categoriesList = document.getElementById("categories_list");
 const categoryFilter = document.getElementById("category_filter");
 const categoryDialog = document.getElementById("category_dialog");
@@ -19,11 +19,11 @@ const notice = document.getElementById("notice");
 const openAddButton = document.getElementById("open_add");
 const closeDialogButton = document.getElementById("close_dialog");
 const cancelDialogButton = document.getElementById("cancel_dialog");
-/* DATA */
+// DATA
 let categories = [];
 let products = [];
 let noticeTimer;
-/* LOAD DATA */
+// LOAD DATA
 async function loadData() {
     try {
         const savedProducts = localStorage.getItem(PRODUCTS_KEY);
@@ -31,7 +31,8 @@ async function loadData() {
             products = JSON.parse(savedProducts);
         } else {
             const response = await fetch(PRODUCTS_URL);
-            if (!response.ok) throw new Error("Products could not be loaded.");
+            if (!response.ok)
+                throw new Error("Products could not be loaded.");
             products = await response.json();
             saveProducts();
         }
@@ -40,10 +41,12 @@ async function loadData() {
         if (savedCategories !== null) {
             categories = JSON.parse(savedCategories);
         } else {
-            categories = [...new Set(products.map(product => product.category).filter(Boolean))].map((name, index) => ({
-                id: `category-${index + 1}`,
-                name: String(name).trim()
-            }));
+            categories = [...new Set(products.map(product => product.category).filter(Boolean))].map((name, index) =>
+                ({
+                    id: `category-${index + 1}`,
+                    name: String(name).trim()
+                })
+            );
             saveCategories();
         }
         if (!Array.isArray(categories)) categories = [];
@@ -64,14 +67,14 @@ async function loadData() {
         showNotice("Unable to load categories and products.", "error");
     }
 }
-/* SAVE DATA */
+// SAVE DATA
 function saveCategories() {
     localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
 }
 function saveProducts() {
     localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
 }
-/* TEXT SAFETY */
+// TEXT SAFETY
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -81,18 +84,27 @@ function escapeHTML(value) {
         "'": "&#039;"
     })[character]);
 }
-/* CATEGORY HELPERS */
+// CATEGORY HELPERS
 function normalizeName(name) {
     return String(name).trim().toLowerCase();
 }
 function getProductCount(categoryName) {
     return products.filter(product => normalizeName(product.category || "") === normalizeName(categoryName)).length;
 }
+// GENERATE UNIQUE CATEGORY ID
+function generateCategoryId() {
+    let id;
+    do {
+        id = `category-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    } while (categories.some(category => String(category.id) === id));
+    return id;
+}
+// UPDATE STATISTICS
 function updateStatistics() {
     totalCategories.textContent = categories.length;
     totalProducts.textContent = products.length;
 }
-/* RENDER CATEGORIES */
+// RENDER CATEGORIES
 function renderCategories() {
     const searchTerm = normalizeName(categoryFilter.value);
     const filteredCategories = categories.filter(category => normalizeName(category.name).includes(searchTerm));
@@ -114,7 +126,7 @@ function renderCategories() {
     `).join("");
     emptyCategories.hidden = filteredCategories.length > 0;
 }
-/* OPEN ADD DIALOG */
+// OPEN ADD DIALOG
 function openAddDialog() {
     categoryForm.reset();
     categoryIdInput.value = "";
@@ -124,7 +136,7 @@ function openAddDialog() {
     categoryDialog.showModal();
     categoryNameInput.focus();
 }
-/* OPEN EDIT DIALOG */
+// OPEN EDIT DIALOG
 function openEditDialog(id) {
     const category = categories.find(item => String(item.id) === String(id));
     if (!category) return;
@@ -137,12 +149,13 @@ function openEditDialog(id) {
     categoryDialog.showModal();
     categoryNameInput.focus();
 }
-/* CLOSE DIALOG */
+// CLOSE DIALOG
 function closeDialog() {
     categoryDialog.close();
     categoryForm.reset();
     clearFormError();
 }
+// FORM ERROR
 function clearFormError() {
     formError.textContent = "";
     formError.classList.remove("show");
@@ -151,16 +164,33 @@ function showFormError(message) {
     formError.textContent = message;
     formError.classList.add("show");
 }
-/* SAVE CATEGORY */
+// VALIDATE CATEGORY NAME
+function validateCategoryName(name) {
+    if (!name) {
+        return "Please enter a category name.";
+    }
+    if (name.length < 2) {
+        return "Category name must be at least 2 characters.";
+    }
+    if (name.length > 30) {
+        return "Category name cannot exceed 30 characters.";
+    }
+    return "";
+}
+// SAVE CATEGORY
 function saveCategory(event) {
     event.preventDefault();
     const categoryName = categoryNameInput.value.trim();
     const categoryId = categoryIdInput.value;
-    if (!categoryName) {
-        showFormError("Please enter a category name.");
+    clearFormError();
+    // CHECK CATEGORY NAME
+    const validationError = validateCategoryName(categoryName);
+    if (validationError) {
+        showFormError(validationError);
         categoryNameInput.focus();
         return;
     }
+    // CHECK DUPLICATE CATEGORY NAME
     const duplicate = categories.some(category =>
         normalizeName(category.name) === normalizeName(categoryName) &&
         String(category.id) !== String(categoryId)
@@ -170,14 +200,22 @@ function saveCategory(event) {
         categoryNameInput.focus();
         return;
     }
+    // EDIT EXISTING CATEGORY
     if (categoryId) {
         const category = categories.find(item => String(item.id) === String(categoryId));
         if (!category) {
             showFormError("Category not found.");
             return;
         }
+        // CHECK CATEGORY ID UNIQUENESS
+        const duplicateId = categories.filter(item => String(item.id) === String(categoryId)).length > 1;
+        if (duplicateId) {
+            showFormError("Category ID must be unique.");
+            return;
+        }
         const oldName = category.name;
         category.name = categoryName;
+        // UPDATE RELATED PRODUCTS
         products.forEach(product => {
             if (normalizeName(product.category || "") === normalizeName(oldName)) {
                 product.category = categoryName;
@@ -191,17 +229,19 @@ function saveCategory(event) {
         showNotice("Category updated successfully.", "success");
         return;
     }
-    categories.push({
-        id: `category-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    // ADD NEW CATEGORY
+    const newCategory = {
+        id: generateCategoryId(),
         name: categoryName
-    });
+    };
+    categories.push(newCategory);
     saveCategories();
     closeDialog();
     renderCategories();
     updateStatistics();
     showNotice("Category added successfully.", "success");
 }
-/* DELETE CATEGORY */
+// DELETE CATEGORY
 function deleteCategory(id) {
     const category = categories.find(item => String(item.id) === String(id));
     if (!category) return;
@@ -218,7 +258,7 @@ function deleteCategory(id) {
     updateStatistics();
     showNotice("Category deleted successfully.", "success");
 }
-/* SHOW NOTICE */
+// SHOW NOTICE
 function showNotice(message, type = "success") {
     clearTimeout(noticeTimer);
     notice.textContent = message;
@@ -227,7 +267,7 @@ function showNotice(message, type = "success") {
         notice.className = "notice";
     }, 3000);
 }
-/* CATEGORY TABLE ACTIONS */
+// CATEGORY TABLE ACTIONS
 categoriesList.addEventListener("click", event => {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
@@ -238,7 +278,7 @@ categoriesList.addEventListener("click", event => {
         deleteCategory(id);
     }
 });
-/* EVENT LISTENERS */
+// EVENT LISTENERS
 openAddButton.addEventListener("click", openAddDialog);
 closeDialogButton.addEventListener("click", closeDialog);
 cancelDialogButton.addEventListener("click", closeDialog);
@@ -247,5 +287,5 @@ categoryFilter.addEventListener("input", renderCategories);
 categoryDialog.addEventListener("click", event => {
     if (event.target === categoryDialog) closeDialog();
 });
-/* INITIALIZE */
+// INITIALIZE
 loadData();

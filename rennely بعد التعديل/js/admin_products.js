@@ -1,15 +1,14 @@
 
-/* PRODUCTS DATA */
 const PRODUCTS_URL = "data/products.json";
 const STORAGE_KEY = "rennly_products";
 const CATEGORIES_KEY = "rennly_categories";
-// FR-07 STORAGE-------
-const ORDER_KEY ="rennly_orders";
-// -------------
+const ORDERS_KEY = "rennly_orders";
+const CARTS_KEY = "rennly_carts";
+const WISHLISTS_KEY = "rennly_wishlists";
 let products = [];
 let categories = [];
 let noticeTimer;
-/* GET ELEMENTS */
+// DOM ELEMENTS
 const productsList = document.getElementById("products_list");
 const productDialog = document.getElementById("product_dialog");
 const productForm = document.getElementById("product_form");
@@ -30,7 +29,7 @@ const productFilter = document.getElementById("product_filter");
 const categoryFilter = document.getElementById("filter_category");
 const stockFilter = document.getElementById("filter_stock");
 const notice = document.getElementById("notice");
-/* LOAD PRODUCTS */
+// LOAD PRODUCTS
 async function loadProducts() {
     try {
         const savedProducts = localStorage.getItem(STORAGE_KEY);
@@ -56,7 +55,7 @@ async function loadProducts() {
         console.error(error);
     }
 }
-/* LOAD CATEGORIES */
+// LOAD CATEGORIES
 function loadCategories() {
     const savedCategories = localStorage.getItem(CATEGORIES_KEY);
     if (savedCategories !== null) {
@@ -95,7 +94,7 @@ function loadCategories() {
     });
     saveCategories();
 }
-/* SAVE CATEGORIES */
+// SAVE CATEGORIES
 function saveCategories() {
     try {
         localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
@@ -106,7 +105,7 @@ function saveCategories() {
         return false;
     }
 }
-/* SAVE PRODUCTS */
+// SAVE PRODUCTS
 function saveProducts() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
@@ -117,7 +116,7 @@ function saveProducts() {
         return false;
     }
 }
-/* ESCAPE HTML */
+// ESCAPE HTML
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -127,14 +126,14 @@ function escapeHTML(value) {
         "'": "&#039;"
     })[character]);
 }
-/* GET CATEGORIES */
+// GET CATEGORIES
 function getCategories() {
     return categories
         .map(category => String(category.name || "").trim())
         .filter(Boolean)
         .sort((a, b) => a.localeCompare(b));
 }
-/* UPDATE CATEGORY OPTIONS */
+// UPDATE CATEGORY OPTIONS
 function updateCategoryOptions(selectedCategory = "") {
     const previousFilterCategory = categoryFilter.value;
     const categoryNames = getCategories();
@@ -154,17 +153,9 @@ function updateCategoryOptions(selectedCategory = "") {
     const matchingCategory = categoryNames.find(category =>
         category.toLowerCase() === String(selectedCategory).trim().toLowerCase()
     );
-    if (selectedCategory && !matchingCategory) {
-        const option = document.createElement("option");
-        option.value = selectedCategory;
-        option.textContent = selectedCategory;
-        productCategory.appendChild(option);
-        productCategory.value = selectedCategory;
-    } else {
-        productCategory.value = matchingCategory || "";
-    }
+    productCategory.value = matchingCategory || "";
 }
-/* RENDER PRODUCTS */
+// RENDER PRODUCTS
 function renderProducts() {
     const searchValue = productFilter.value.trim().toLowerCase();
     const selectedCategory = categoryFilter.value;
@@ -216,7 +207,7 @@ function renderProducts() {
     document.getElementById("empty_products").hidden = filteredProducts.length !== 0;
     updateStatistics();
 }
-/* UPDATE STATISTICS */
+// UPDATE STATISTICS
 function updateStatistics() {
     const total = products.length;
     const available = products.filter(product => Number(product.stock) > 0).length;
@@ -225,7 +216,7 @@ function updateStatistics() {
     document.getElementById("available_products").textContent = available;
     document.getElementById("out_of_stock").textContent = outOfStock;
 }
-/* OPEN ADD DIALOG */
+// OPEN ADD DIALOG
 function openAddDialog() {
     productForm.reset();
     productId.value = "";
@@ -235,7 +226,7 @@ function openAddDialog() {
     updateCategoryOptions();
     productDialog.showModal();
 }
-/* OPEN EDIT DIALOG */
+// OPEN EDIT DIALOG
 function openEditDialog(id) {
     const product = products.find(item => String(item.id) === String(id));
     if (!product) {
@@ -259,13 +250,13 @@ function openEditDialog(id) {
     formError.textContent = "";
     productDialog.showModal();
 }
-/* CLOSE DIALOG */
+// CLOSE DIALOG
 function closeDialog() {
     productDialog.close();
     productForm.reset();
     formError.textContent = "";
 }
-/* VALIDATE PRODUCT */
+// VALIDATE PRODUCT
 function validateProduct() {
     const name = productName.value.trim();
     const image = productImg.value.trim();
@@ -280,6 +271,18 @@ function validateProduct() {
     if (!name || !image || !hoverImage || !category || !brand || !color || !description) {
         return "Please fill in all required fields.";
     }
+    if (name.length < 2 || name.length > 60) {
+        return "Product name must be between 2 and 60 characters.";
+    }
+    if (description.length < 5 || description.length > 250) {
+        return "Description must be between 5 and 250 characters.";
+    }
+    const categoryExists = categories.some(item =>
+        item.name.toLowerCase() === category.toLowerCase()
+    );
+    if (!categoryExists) {
+        return "Please select an existing category.";
+    }
     if (!Number.isFinite(price) || price <= 0) {
         return "Please enter a valid product price.";
     }
@@ -291,7 +294,7 @@ function validateProduct() {
     }
     return "";
 }
-/* GET FORM DATA */
+// GET FORM DATA
 function getFormData() {
     return {
         name: productName.value.trim(),
@@ -306,7 +309,7 @@ function getFormData() {
         description: productDescription.value.trim()
     };
 }
-/* ADD OR UPDATE PRODUCT */
+// ADD OR UPDATE PRODUCT
 function saveProduct(event) {
     event.preventDefault();
     const error = validateProduct();
@@ -330,6 +333,11 @@ function saveProduct(event) {
         };
     } else {
         const newId = products.length ? Math.max(...products.map(product => Number(product.id) || 0)) + 1 : 1;
+        const idExists = products.some(product => String(product.id) === String(newId));
+        if (idExists) {
+            formError.textContent = "Product ID already exists.";
+            return;
+        }
         products.push({
             id: newId,
             ...formData
@@ -344,47 +352,7 @@ function saveProduct(event) {
     renderProducts();
     showNotice(editingId ? "Product updated successfully." : "Product added successfully.");
 }
-/* DELETE PRODUCT */
-// function deleteProduct(id) {
-//     const product = products.find(item => String(item.id) === String(id));
-//     if (!product) {
-//         showNotice("Product not found.", "error");
-//         return;
-//     }
-//     const confirmed = confirm(`Are you sure you want to delete "${product.name}"?`);
-//     if (!confirmed) return;
-//     const previousProducts = products;
-//     products = products.filter(item => String(item.id) !== String(id));
-//     if (!saveProducts()) {
-//         products = previousProducts;
-//         return;
-//     }
-//     updateCategoryOptions();
-//     renderProducts();
-//     showNotice("Product deleted successfully.");
-// }
-
-/* DELETE PRODUCT */
-function deleteProduct(id) {
-    const product = products.find(item => String(item.id) === String(id));
-    if (!product) {
-        showNotice("Product not found.", "error");
-        return;
-    }
-    const confirmed = confirm(`Are you sure you want to delete "${product.name}"?`);
-    if (!confirmed) return;
-    /* CHECK PENDING ORDERS */
-    if (isProductInPendingOrder(id)) {
-        showNotice("Cannot delete this product because it exists in a pending order.", "error");
-        return;
-    }
-    const previousProducts = products;
-    products = products.filter(item => String(item.id) !== String(id));
-    if (!saveProducts()) {
-        products = previousProducts;
-        return;
-    }
-    /* CHECK PENDING ORDERS */
+// CHECK PENDING ORDERS
 function isProductInPendingOrder(productId) {
     try {
         const orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
@@ -399,97 +367,11 @@ function isProductInPendingOrder(productId) {
         showNotice("Could not verify product orders. Deletion cancelled.", "error");
         return true;
     }
-    }
-    /* REMOVE FROM CARTS AND WISHLISTS */
-    // -----------------------------------------------------
-    // removeProductFromRelatedRecords(id, CARTS_KEY);
-    // removeProductFromRelatedRecords(id, WISHLISTS_KEY);
-    // -----------------------------------------------------
-    updateCategoryOptions();
-    renderProducts();
-    showNotice("Product deleted successfully.");
 }
-
-/* SHOW NOTICE */
-function showNotice(message, type = "success") {
-    notice.textContent = message;
-    notice.classList.add("show");
-    notice.style.background = type === "error" ? "#d33b3b" : "#222";
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => {
-        notice.classList.remove("show");
-    }, 3000);
-}
-/* PRODUCT ACTIONS */
-productsList.addEventListener("click", event => {
-    const button = event.target.closest("button[data-action]");
-    if (!button) return;
-    const id = button.dataset.id;
-    if (button.dataset.action === "edit") openEditDialog(id);
-    if (button.dataset.action === "delete") deleteProduct(id);
-});
-/* OPEN ADD BUTTON */
-document.getElementById("open_add").addEventListener("click", openAddDialog);
-/* CLOSE BUTTONS */
-document.getElementById("close_dialog").addEventListener("click", closeDialog);
-document.getElementById("cancel_dialog").addEventListener("click", closeDialog);
-/* FORM SUBMIT */
-productForm.addEventListener("submit", saveProduct);
-/* SEARCH AND FILTERS */
-productFilter.addEventListener("input", renderProducts);
-categoryFilter.addEventListener("change", renderProducts);
-stockFilter.addEventListener("change", renderProducts);
-/* HEADER SEARCH */
-const adminSearchForm = document.getElementById("admin_search_form");
-const adminSearch = document.getElementById("admin_search");
-if (adminSearchForm && adminSearch) {
-    adminSearchForm.addEventListener("submit", event => {
-        event.preventDefault();
-        productFilter.value = adminSearch.value;
-        renderProducts();
-    });
-}
-/* MOBILE MENU */
-const menuButton = document.getElementById("menu_btn");
-const adminMenu = document.getElementById("admin_menu");
-if (menuButton && adminMenu) {
-    menuButton.addEventListener("click", () => {
-        const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
-        menuButton.setAttribute("aria-expanded", String(!isExpanded));
-        adminMenu.classList.toggle("show", !isExpanded);
-    });
-}
-/* SYNC CATEGORIES BETWEEN TABS */
-window.addEventListener("storage", event => {
-    if (event.key === CATEGORIES_KEY) {
-        loadCategories();
-        updateCategoryOptions();
-        renderProducts();
-    }
-});
-/* INITIALIZE PAGE */
-loadProducts();
-
-// ---------------------------------------------------------------------------------------------------------
-
-/* FR-07: RELATED RECORDS STORAGE */
-const ORDERS_KEY = "rennly_orders";
-const CARTS_KEY = "rennly_carts";
-const WISHLISTS_KEY = "rennly_wishlists";
-
-/* CHECK PENDING ORDERS */
-function isProductInPendingOrder(productId) {
-    const orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
-    return orders.some(order => {
-        return String(order.status).toLowerCase() === "pending" &&
-            order.items?.some(item => String(item.productId) === String(productId));
-    });
-}
-
-/* REMOVE PRODUCT FROM CARTS AND WISHLISTS */
+// REMOVE PRODUCT FROM CARTS AND WISHLISTS
 function removeProductFromRelatedRecords(productId, storageKey) {
     const savedData = localStorage.getItem(storageKey);
-    if (!savedData) return;
+    if (!savedData) return true;
     try {
         const data = JSON.parse(savedData);
         function removeProduct(value) {
@@ -520,17 +402,99 @@ function removeProductFromRelatedRecords(productId, storageKey) {
             return value;
         }
         localStorage.setItem(storageKey, JSON.stringify(removeProduct(data)));
+        return true;
     } catch (error) {
         console.error("Could not update related records:", error);
+        showNotice("Could not update cart or wishlist records.", "error");
+        return false;
     }
 }
-/* PROTECT PRODUCT DELETION */
+// PROTECT PRODUCT DELETION
 function protectProductDeletion(productId) {
     if (isProductInPendingOrder(productId)) {
         showNotice("Cannot delete this product because it exists in a pending order.", "error");
         return false;
     }
-    removeProductFromRelatedRecords(productId, CARTS_KEY);
-    removeProductFromRelatedRecords(productId, WISHLISTS_KEY);
-    return true;
+    const cartUpdated = removeProductFromRelatedRecords(productId, CARTS_KEY);
+    const wishlistUpdated = removeProductFromRelatedRecords(productId, WISHLISTS_KEY);
+    return cartUpdated && wishlistUpdated;
 }
+// DELETE PRODUCT
+function deleteProduct(id) {
+    const product = products.find(item => String(item.id) === String(id));
+    if (!product) {
+        showNotice("Product not found.", "error");
+        return;
+    }
+    const confirmed = confirm(`Are you sure you want to delete "${product.name}"?`);
+    if (!confirmed) return;
+    if (!protectProductDeletion(id)) return;
+    const previousProducts = [...products];
+    products = products.filter(item => String(item.id) !== String(id));
+    if (!saveProducts()) {
+        products = previousProducts;
+        return;
+    }
+    updateCategoryOptions();
+    renderProducts();
+    showNotice("Product deleted successfully.");
+}
+// SHOW NOTICE
+function showNotice(message, type = "success") {
+    notice.textContent = message;
+    notice.classList.add("show");
+    notice.style.background = type === "error" ? "#d33b3b" : "#222";
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => {
+        notice.classList.remove("show");
+    }, 3000);
+}
+// PRODUCT ACTIONS
+productsList.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    const id = button.dataset.id;
+    if (button.dataset.action === "edit") openEditDialog(id);
+    if (button.dataset.action === "delete") deleteProduct(id);
+});
+// OPEN ADD BUTTON
+document.getElementById("open_add").addEventListener("click", openAddDialog);
+// CLOSE BUTTONS
+document.getElementById("close_dialog").addEventListener("click", closeDialog);
+document.getElementById("cancel_dialog").addEventListener("click", closeDialog);
+// FORM SUBMIT
+productForm.addEventListener("submit", saveProduct);
+// SEARCH AND FILTERS
+productFilter.addEventListener("input", renderProducts);
+categoryFilter.addEventListener("change", renderProducts);
+stockFilter.addEventListener("change", renderProducts);
+// HEADER SEARCH
+const adminSearchForm = document.getElementById("admin_search_form");
+const adminSearch = document.getElementById("admin_search");
+if (adminSearchForm && adminSearch) {
+    adminSearchForm.addEventListener("submit", event => {
+        event.preventDefault();
+        productFilter.value = adminSearch.value;
+        renderProducts();
+    });
+}
+// MOBILE MENU
+const menuButton = document.getElementById("menu_btn");
+const adminMenu = document.getElementById("admin_menu");
+if (menuButton && adminMenu) {
+    menuButton.addEventListener("click", () => {
+        const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
+        menuButton.setAttribute("aria-expanded", String(!isExpanded));
+        adminMenu.classList.toggle("show", !isExpanded);
+    });
+}
+// SYNC CATEGORIES BETWEEN TABS
+window.addEventListener("storage", event => {
+    if (event.key === CATEGORIES_KEY) {
+        loadCategories();
+        updateCategoryOptions();
+        renderProducts();
+    }
+});
+// INITIALIZE PAGE
+loadProducts();
